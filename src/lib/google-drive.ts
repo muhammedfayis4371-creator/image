@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { getGoogleDriveEnvConfig } from "./env";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const TOKEN_FILE_PATH = path.join(
-  process.cwd(),
+  process.env.VERCEL ? os.tmpdir() : process.cwd(),
   ".vault-data",
   "google-drive-token.json"
 );

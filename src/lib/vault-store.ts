@@ -1,4 +1,5 @@
 import path from "node:path";
+import os from "node:os";
 import fs from "node:fs/promises";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import type { Readable } from "node:stream";
@@ -16,7 +17,9 @@ import {
 import { createAdminSupabaseClient } from "./supabase/server";
 import type { AlbumRecord, MediaItemRecord, MediaItemWithUrls } from "@/types/media";
 
-const LOCAL_ROOT = path.join(process.cwd(), ".vault-data");
+const LOCAL_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), ".vault-data")
+  : path.join(process.cwd(), ".vault-data");
 const LOCAL_FILES_DIR = path.join(LOCAL_ROOT, "files");
 const LOCAL_DB_PATH = path.join(LOCAL_ROOT, "db.json");
 
