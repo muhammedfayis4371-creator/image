@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased selection:bg-sky-500/30 selection:text-sky-900 dark:selection:text-sky-100;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.6);
+}
+
+/* Frosted alpine glass surfaces */
+.glass-panel {
+  @apply bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-slate-200/70 dark:border-slate-700/50 shadow-xl shadow-slate-900/5 dark:shadow-black/30;
+}
+
+.glass-card {
+  @apply bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/50 shadow-lg shadow-slate-900/5 dark:shadow-black/25;
+}
