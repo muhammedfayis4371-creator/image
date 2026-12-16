@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   FolderPlus,
   FolderOpen,
@@ -101,11 +101,6 @@ export function VaultDashboard({
       // Ignore silent refresh error
     }
   }, []);
-
-  useEffect(() => {
-    setAlbums(initialAlbums);
-    setItems(initialItems);
-  }, [initialAlbums, initialItems]);
 
   const handleUploaded = useCallback((newItem: MediaItemWithUrls) => {
     setItems((prev) => [newItem, ...prev]);

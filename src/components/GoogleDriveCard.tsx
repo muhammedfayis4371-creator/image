@@ -31,13 +31,17 @@ export function GoogleDriveCard({
   const searchParams = useSearchParams();
   const { pushToast } = useToast();
 
-  const [status, setStatus] = useState<DriveConnectionInfo>(initialStatus);
+  const [disconnected, setDisconnected] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
 
-  useEffect(() => {
-    setStatus(initialStatus);
-  }, [initialStatus]);
+  const status: DriveConnectionInfo = disconnected
+    ? {
+        configured: false,
+        mode: "none",
+        canConnectOAuth: initialStatus.canConnectOAuth,
+      }
+    : initialStatus;
 
   useEffect(() => {
     const driveParam = searchParams.get("drive");
@@ -64,12 +68,7 @@ export function GoogleDriveCard({
     setDisconnecting(true);
     try {
       await fetch("/api/auth/google-drive/disconnect", { method: "POST" });
-      setStatus((prev) => ({
-        ...prev,
-        configured: false,
-        mode: "none",
-        connectedEmail: undefined,
-      }));
+      setDisconnected(true);
       pushToast({
         kind: "info",
         title: "Google Drive disconnected",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { PassThrough, Readable } from "node:stream";
-import archiver from "archiver";
+import { Readable } from "node:stream";
+import yazl from "yazl";
 import { sanitizeFilename } from "@/lib/format";
 import {
   getAlbumWithItemsById,
@@ -72,14 +72,7 @@ export async function GET(
       );
     }
 
-    const passThrough = new PassThrough();
-    const archive = archiver("zip", { store: true });
-
-    archive.on("error", (err) => {
-      passThrough.destroy(err);
-    });
-
-    archive.pipe(passThrough);
+    const zipfile = new yazl.ZipFile();
 
     void (async () => {
       const usedNames = new Set<string>();
@@ -88,17 +81,19 @@ export async function GET(
           const stream = await getStorageObjectReadable(item.storage_key);
           if (!stream) continue;
           const entryName = deduplicateName(item.original_filename, usedNames);
-          archive.append(stream, { name: entryName });
+          // STORE mode (compress: false) keeps original bytes untouched with maximum speed
+          zipfile.addReadStream(stream, entryName, { compress: false });
         }
-        await archive.finalize();
+        zipfile.end();
       } catch (err) {
         console.error("ZIP streaming error:", err);
-        archive.abort();
-        passThrough.destroy(err as Error);
+        (zipfile.outputStream as Readable).destroy(err as Error);
       }
     })();
 
-    const webStream = Readable.toWeb(passThrough) as ReadableStream;
+    const webStream = Readable.toWeb(
+      zipfile.outputStream as Readable
+    ) as ReadableStream;
     const safeAlbumName = sanitizeFilename(album.name) || "album";
 
     return new Response(webStream, {

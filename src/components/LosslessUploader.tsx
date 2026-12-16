@@ -42,22 +42,19 @@ export function LosslessUploader({
   const { pushToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [targetAlbumId, setTargetAlbumId] = useState<string>(
+  const defaultAlbumId =
     selectedAlbumId && selectedAlbumId !== "all" && selectedAlbumId !== "unassigned"
       ? selectedAlbumId
-      : ""
-  );
+      : "";
+  const [albumOverride, setAlbumOverride] = useState<{
+    forSelected: string | null;
+    value: string;
+  } | null>(null);
+  const targetAlbumId =
+    albumOverride && albumOverride.forSelected === selectedAlbumId
+      ? albumOverride.value
+      : defaultAlbumId;
   const [queue, setQueue] = useState<UploadQueueItem[]>([]);
-
-  React.useEffect(() => {
-    if (
-      selectedAlbumId &&
-      selectedAlbumId !== "all" &&
-      selectedAlbumId !== "unassigned"
-    ) {
-      setTargetAlbumId(selectedAlbumId);
-    }
-  }, [selectedAlbumId]);
 
   const updateItem = useCallback(
     (id: string, patch: Partial<UploadQueueItem>) => {
@@ -192,7 +189,12 @@ export function LosslessUploader({
           ) : (
             <select
               value={targetAlbumId}
-              onChange={(e) => setTargetAlbumId(e.target.value)}
+              onChange={(e) =>
+                setAlbumOverride({
+                  forSelected: selectedAlbumId,
+                  value: e.target.value,
+                })
+              }
               aria-label="Target album for upload"
               className="text-xs font-medium rounded-xl px-3 py-2 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
             >

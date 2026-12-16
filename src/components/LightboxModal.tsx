@@ -43,8 +43,8 @@ export function LightboxModal({
   onTogglePublic?: (item: MediaItemWithUrls) => Promise<void>;
 }) {
   const { pushToast } = useToast();
-  const [zoomed, setZoomed] = useState(false);
-  const [videoError, setVideoError] = useState(false);
+  const [zoomedItemId, setZoomedItemId] = useState<string | null>(null);
+  const [errorItemId, setErrorItemId] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
   const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
 
@@ -52,11 +52,8 @@ export function LightboxModal({
   const touchStartY = useRef<number | null>(null);
 
   const item = items[activeIndex];
-
-  useEffect(() => {
-    setZoomed(false);
-    setVideoError(false);
-  }, [activeIndex]);
+  const zoomed = Boolean(item && zoomedItemId === item.id);
+  const videoError = Boolean(item && errorItemId === item.id);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -194,7 +191,9 @@ export function LightboxModal({
             {item.media_type === "photo" && !item.is_raw && (
               <button
                 type="button"
-                onClick={() => setZoomed((z) => !z)}
+                onClick={() =>
+                  setZoomedItemId((prev) => (prev === item.id ? null : item.id))
+                }
                 className="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-white transition-colors"
                 title={zoomed ? "Fit to screen" : "Zoom in"}
               >
@@ -249,7 +248,7 @@ export function LightboxModal({
                 controls
                 autoPlay
                 playsInline
-                onError={() => setVideoError(true)}
+                onError={() => setErrorItemId(item.id)}
                 className="max-h-[72vh] lg:max-h-[80vh] w-full rounded-2xl shadow-2xl bg-black border border-white/10"
               />
             ) : (
@@ -302,7 +301,9 @@ export function LightboxModal({
             className={`w-full h-full flex items-center justify-center pt-10 pb-14 lg:py-0 ${
               zoomed ? "overflow-auto cursor-zoom-out" : "cursor-zoom-in"
             }`}
-            onClick={() => setZoomed((z) => !z)}
+            onClick={() =>
+              setZoomedItemId((prev) => (prev === item.id ? null : item.id))
+            }
           >
             <img
               src={item.originalUrl || item.thumbnailUrl || ""}
